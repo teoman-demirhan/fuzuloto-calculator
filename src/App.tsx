@@ -1,9 +1,8 @@
 import { useState, useMemo } from 'react';
-import { BadgeDollarSign, CalendarDays, ChevronRight, TrendingUp, AlertTriangle, CheckCircle2, Clock, Wallet } from 'lucide-react';
+import { BadgeDollarSign, CalendarDays, TrendingUp, AlertTriangle, CheckCircle2, Clock, Wallet } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card';
 import { Slider } from './components/ui/slider';
-import { PaymentChart } from './components/payment-chart';
 import { cn } from './lib/utils';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 
@@ -338,7 +337,7 @@ function App() {
                     />
                     <Tooltip
                       contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                      formatter={(val: number) => formatCurrency(val)}
+                      formatter={(val: number | undefined) => formatCurrency(val || 0)}
                     />
                     <ReferenceLine y={calculations.threshold} stroke="#10B981" strokeDasharray="3 3">
                       <text x="10" y={calculations.threshold - 10} fill="#10B981" fontSize={12} fontWeight="bold">%40 Eşik</text>

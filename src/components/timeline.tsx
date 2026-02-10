@@ -1,12 +1,12 @@
 import { motion } from "framer-motion"
-import { CheckCircle, Circle, ArrowRight } from "lucide-react"
+import { CheckCircle } from "lucide-react"
 
 interface TimelineProps {
     data: any[]
     reachedMonth: number | null
 }
 
-export function Timeline({ data, reachedMonth }: TimelineProps) {
+export function Timeline({ reachedMonth }: TimelineProps) {
     // Only show significant milestones
     const milestones = [1, 5, reachedMonth, 12, 24, 36]
         .filter((m): m is number => m !== null)

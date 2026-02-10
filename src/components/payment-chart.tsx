@@ -1,73 +1,52 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts"
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
-import { BadgeDollarSign } from "lucide-react"
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
+import { Card, CardContent } from "./ui/card";
 
 interface PaymentChartProps {
     data: any[]
     threshold: number
-    totalToPay: number
 }
 
-export function PaymentChart({ data, threshold, totalToPay }: PaymentChartProps) {
+export function PaymentChart({ data, threshold }: PaymentChartProps) {
     const formatCurrency = (value: number) =>
         new Intl.NumberFormat('tr-TR', {
             style: 'currency',
             currency: 'TRY',
-            maximumFractionDigits: 0,
-            notation: "compact"
-        }).format(value)
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(value);
 
     return (
-        <Card className="h-full">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                    <BadgeDollarSign className="text-blue-600" />
-                    Birikim Grafiği
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
+        <Card className="h-full border-0 shadow-none bg-transparent">
+            <CardContent className="p-0">
                 <div className="h-[250px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                             <defs>
                                 <linearGradient id="colorLoan" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.8} />
+                                    <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.3} />
                                     <stop offset="95%" stopColor="#4F46E5" stopOpacity={0} />
                                 </linearGradient>
-                                <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.3} />
-                                    <stop offset="95%" stopColor="#94a3b8" stopOpacity={0} />
-                                </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                             <XAxis
                                 dataKey="month"
-                                tickLine={false}
                                 axisLine={false}
-                                tick={{ fontSize: 12, fill: '#64748b' }}
-                                tickFormatter={(value) => `${value}.Ay`}
+                                tickLine={false}
+                                tick={{ fill: '#94A3B8', fontSize: 12 }}
                             />
                             <YAxis
-                                tickLine={false}
                                 axisLine={false}
-                                tick={{ fontSize: 12, fill: '#64748b' }}
-                                tickFormatter={formatCurrency}
+                                tickLine={false}
+                                tick={{ fill: '#94A3B8', fontSize: 12 }}
+                                tickFormatter={(val) => `${val / 1000}k`}
                             />
                             <Tooltip
                                 contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                                formatter={(value: number) => formatCurrency(value)}
+                                formatter={(value: number | undefined) => [formatCurrency(value || 0), "Miktar"]}
                             />
                             <ReferenceLine y={threshold} stroke="#10B981" strokeDasharray="3 3">
                                 <text x="10" y={threshold - 10} fill="#10B981" fontSize={12} fontWeight="bold">%40 Eşik</text>
                             </ReferenceLine>
-                            <Area
-                                type="monotone"
-                                dataKey="cumulativeTotalPayment"
-                                stroke="#94a3b8"
-                                fillOpacity={1}
-                                fill="url(#colorTotal)"
-                                name="Toplam Ödenen"
-                            />
                             <Area
                                 type="monotone"
                                 dataKey="cumulativeLoanPayment"
@@ -81,5 +60,5 @@ export function PaymentChart({ data, threshold, totalToPay }: PaymentChartProps)
                 </div>
             </CardContent>
         </Card>
-    )
+    );
 }
