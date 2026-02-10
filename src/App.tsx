@@ -22,6 +22,7 @@ function App() {
     const threshold = loanAmount * 0.40;
 
     let cumulativeLoanPayment = upfrontPayment;
+    let cumulativeServiceFeePayment = 0;
     let cumulativeTotalPayment = upfrontPayment;
     let reachedMonth = null;
 
@@ -31,6 +32,7 @@ function App() {
       const totalThisMonth = monthlyPayment + serviceFeeThisMonth;
 
       cumulativeLoanPayment += monthlyPayment;
+      cumulativeServiceFeePayment += serviceFeeThisMonth;
       cumulativeTotalPayment += totalThisMonth;
 
       const percentageOfLoan = (cumulativeLoanPayment / loanAmount) * 100;
@@ -39,6 +41,7 @@ function App() {
         month,
         payment: totalThisMonth,
         cumulativeLoanPayment,
+        cumulativeServiceFeePayment,
         cumulativeTotalPayment,
         percentageOfLoan: Math.min(percentageOfLoan, 100),
         threshold: threshold,
@@ -388,7 +391,9 @@ function App() {
                   <thead className="text-xs text-slate-500 uppercase bg-slate-50/50">
                     <tr>
                       <th className="px-4 py-3 rounded-l-lg">Ay</th>
-                      <th className="px-4 py-3">Ödeme</th>
+                      <th className="px-4 py-3">Aylık Ödeme</th>
+                      <th className="px-4 py-3">Toplam Ödenen</th>
+                      <th className="px-4 py-3">Kalan</th>
                       <th className="px-4 py-3 text-center">İlerleme</th>
                       <th className="px-4 py-3 rounded-r-lg text-right">Durum</th>
                     </tr>
@@ -398,6 +403,11 @@ function App() {
                     <tr className="bg-indigo-50/30">
                       <td className="px-4 py-3 font-bold text-indigo-900">Başlangıç</td>
                       <td className="px-4 py-3 font-medium text-indigo-700">{formatCurrency(upfrontPayment)} <span className="text-xs text-indigo-400 font-normal ml-1">(Peşinat)</span></td>
+                      <td className="px-4 py-3 text-indigo-900 font-semibold">{formatCurrency(upfrontPayment)}</td>
+                      <td className="px-4 py-3 text-slate-500">
+                        {formatCurrency(loanAmount - upfrontPayment)} <span className="text-xs text-slate-400">(Anapara)</span><br />
+                        {formatCurrency(calculations.serviceFee)} <span className="text-xs text-slate-400">(Hizmet)</span>
+                      </td>
                       <td className="px-4 py-3">
                         <div className="w-full bg-slate-100 rounded-full h-2.5">
                           <div className="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min((upfrontPayment / loanAmount) * 100, 100)}%` }}></div>
@@ -420,13 +430,27 @@ function App() {
                           <div className="font-medium text-slate-900">{formatCurrency(row.payment)}</div>
                           {row.serviceFee > 0 && (
                             <div className="text-xs text-slate-400">
-                              {formatCurrency(row.monthlyPayment)} + {formatCurrency(row.serviceFee)} (Hizmet)
+                              {formatCurrency(row.monthlyPayment)} (A) + {formatCurrency(row.serviceFee)} (H)
                             </div>
                           )}
                         </td>
                         <td className="px-4 py-3">
+                          <div className="font-medium text-slate-800">{formatCurrency(row.cumulativeTotalPayment)}</div>
+                          <div className="text-xs text-slate-400">
+                            {formatCurrency(row.cumulativeLoanPayment)} (A) + {formatCurrency(row.cumulativeServiceFeePayment)} (H)
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="text-slate-600">
+                            {formatCurrency(Math.max(0, loanAmount - row.cumulativeLoanPayment))} <span className="text-xs text-slate-400">(A)</span>
+                          </div>
+                          <div className="text-slate-600">
+                            {formatCurrency(Math.max(0, calculations.serviceFee - row.cumulativeServiceFeePayment))} <span className="text-xs text-slate-400">(H)</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="flex-1 bg-slate-100 rounded-full h-2.5">
+                            <div className="flex-1 bg-slate-100 rounded-full h-2.5 w-24">
                               <div
                                 className={cn("h-2.5 rounded-full transition-all duration-500",
                                   row.percentageOfLoan >= 40 ? "bg-emerald-500" : "bg-indigo-500"
@@ -441,14 +465,14 @@ function App() {
                           {row.percentageOfLoan >= 40 && row.month >= 5 ? (
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 gap-1">
                               <CheckCircle2 size={12} />
-                              Teslim Alınabilir
+                              Teslim
                             </span>
                           ) : row.percentageOfLoan >= 40 ? (
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                              %40 ⏱ Beklemede
+                              Beklemede
                             </span>
                           ) : (
-                            <span className="text-xs text-slate-400">Birikiyor...</span>
+                            <span className="text-xs text-slate-400">Birikiyor</span>
                           )}
                         </td>
                       </tr>
